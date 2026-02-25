@@ -1,0 +1,357 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    /* Fundo bem claro, quase branco, levemente gelo para destacar os cartões brancos */
+    background: linear-gradient(rgba(241, 245, 249, 0.92), rgba(241, 245, 249, 0.95)), url('fundo.png');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    color: #334155; /* Grafite escuro para leitura confortável */
+    min-height: 100vh;
+    padding: 24px;
+}
+
+.container { max-width: 1400px; margin: 0 auto; }
+.header { margin-bottom: 32px; }
+
+.title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 0px;
+}
+
+.logo-img { height: 100px; width: auto; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.05)); margin-right: 15px; }
+
+/* Título com o gradiente da marca, agora destacando no fundo claro */
+.title-text {
+    background: linear-gradient(to right, #00a0f4, #00df64, #e6d700, #ff5978);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.subtitle { color: #64748b; font-size: 1.1rem; font-weight: 500;}
+
+/* Stats Grid (Cards do Topo) - Clean e Brancos com toques de cor */
+/* Stats Grid (Cards do Topo) - Estilo Premium / Metálico */
+/* ==========================================================================
+   STATS GRID - ESTILO CYBERPUNK / METAL POLIDO 3D
+   ========================================================================== */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px; /* Um pouco mais de espaço para os brilhos não se sobreporem */
+    margin-bottom: 32px;
+}
+
+.stat-card {
+    border-radius: 12px; /* Bordas um pouco mais arredondadas para o efeito 3D */
+    padding: 20px 24px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); /* Transição mais suave e elástica */
+    text-align: left;
+    
+    /* O SEGREDO DO 3D GERAL:
+       1. Uma sombra escura embaixo para levantar o card do fundo.
+       2. Uma sombra interna (inset) branca bem fina no topo para simular a luz batendo na quina superior.
+    */
+    box-shadow: 
+        0 15px 35px -10px rgba(0,0,0,0.5), /* Sombra de elevação */
+        inset 0 2px 1px rgba(255,255,255,0.15); /* Brilho na quina superior */
+}
+
+/* Efeito ao passar o mouse: eleva mais e aumenta o brilho */
+.stat-card:hover {
+    transform: translateY(-5px) scale(1.02);
+}
+
+/* Tipografia e Ícones */
+.stat-header { margin-bottom: 12px; }
+.icon { width: 24px; height: 24px; stroke-width: 2; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+
+/* Valores com brilho próprio */
+.stat-value {
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin-bottom: 4px;
+    letter-spacing: -0.5px;
+    /* Sombra no texto para ele "descolar" do fundo do cartão */
+    text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+}
+.stat-label { font-size: 0.85rem; font-weight: 500; opacity: 0.9; }
+
+
+/* --- PERSONALIZAÇÃO DE CADA CARD (O Metal Colorido) --- */
+
+/* 1. Contas Pagas (Metal Dourado Escuro) */
+.stat-received {
+    /* Gradiente diagonal forte para simular reflexo metálico */
+    background: linear-gradient(135deg, #cacaca 0%, #5b5a59 50%, #6a6765 100%);
+    /* A Borda Brilhante 3D */
+    border: 2px solid #8b8a87; /* Cor sólida do metal */
+    /* Brilho externo na cor do metal para parecer que está emitindo luz */
+    box-shadow: 
+        0 15px 35px -10px rgba(0,0,0,0.5),
+        inset 0 2px 1px rgba(255,255,255,0.2), /* Luz branca no topo */
+        0 0 15px rgba(212, 175, 55, 0.3); /* Brilho dourado em volta */
+}
+.stat-received .stat-value, .stat-received .icon { color: #ffdb73; } /* Texto Dourado Claro */
+.stat-received .stat-label { color: #e2e8f0; }
+
+/* 2. A Pagar (Metal Vermelho) */
+.stat-pending {
+    background: linear-gradient(135deg, #c82929 0%, #961b1b 60%, #610d0d 100%);
+    border: 2px solid #ef4444;
+    box-shadow: 
+        0 15px 35px -10px rgba(0,0,0,0.5),
+        inset 0 2px 1px rgba(255,255,255,0.4), 
+        0 0 20px rgba(239, 68, 68, 0.4); 
+}
+.stat-pending .stat-value, .stat-pending .icon, .stat-pending .stat-label { color: #ffffff; }
+.stat-pending .stat-value { text-shadow: 0 0 10px rgba(239, 68, 68, 0.5); }
+
+/* 3. A Receber (Metal Amarelo/Ouro Brilhante) */
+.stat-clients {
+    background: linear-gradient(135deg, #b38b14 0%, #8a6e12 60%, #5e4b0b 100%);
+    border: 2px solid #fde047;
+    box-shadow: 
+        0 15px 35px -10px rgba(0,0,0,0.5),
+        inset 0 2px 1px rgba(255,255,255,0.4),
+        0 0 20px rgba(253, 224, 71, 0.4); 
+}
+.stat-clients .stat-value, .stat-clients .icon, .stat-clients .stat-label { color: #ffffff; }
+.stat-clients .stat-value { text-shadow: 0 0 10px rgba(253, 224, 71, 0.5); }
+/* 4. Saldo (Metal Verde Esmeralda) */
+.stat-balance {
+    background: linear-gradient(135deg, #377d46 0%, #1e522d 60%, #0f2e18 100%);
+    border: 2px solid #4ade80;
+    box-shadow: 
+        0 15px 35px -10px rgba(0,0,0,0.5),
+        inset 0 2px 1px rgba(255,255,255,0.25),
+        0 0 15px rgba(74, 222, 128, 0.3);
+}
+.stat-balance .stat-value, .stat-balance .icon { color: #bbf7d0; }
+.stat-balance .stat-label { color: #dcfce7; }
+
+/* 5. Saldo Bancário (Metal AZul) */
+.stat-bank {
+    background: linear-gradient(135deg, #1e7ca1 0%, #111883 60%, #2a1236 100%);
+    border: 2px solid #0307e2;
+    box-shadow: 
+        0 15px 35px -10px rgba(0,0,0,0.5),
+        inset 0 2px 1px rgba(255,255,255,0.25),
+        0 0 15px rgba(192, 132, 252, 0.3);
+}
+.stat-bank .stat-value, .stat-bank .icon { color: #f2f2f2; }
+.stat-bank .stat-label { color: #e8fbff; }
+
+/* Controls e Inputs */
+.controls-panel {
+    background: #ffffff;
+    border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; margin-bottom: 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+}
+.controls-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.controls-left, .controls-right { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+
+.select-input, .select-filter, .form-input {
+    background: #f8fafc; border: 1px solid #cbd5e1;
+    border-radius: 8px; padding: 10px 16px; color: #334155; cursor: pointer; transition: all 0.3s ease;
+    font-size: 0.95rem; font-weight: 500;
+}
+.select-input:focus, .form-input:focus { outline: none; border-color: #00a0f4; box-shadow: 0 0 0 3px rgba(0, 160, 244, 0.15); background: #ffffff; }
+
+.filters-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-top: 20px; border-top: 1px solid #e2e8f0; }
+.search-input { min-width: 250px; }
+.client-count { margin-left: auto; color: #64748b; font-size: 0.9rem; font-weight: 600;}
+
+
+/* ==========================================================================
+   BOTOES - ESTILO PREMIUM TÁTIL (MODERNO E 3D)
+   ========================================================================== */
+.btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px; 
+    padding: 10px 20px; 
+    border-radius: 8px;
+    font-weight: 600; 
+    cursor: pointer; 
+    transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1); 
+    color: white;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.2); /* Sombra no texto para leitura fácil */
+    border: 1px solid transparent; /* Preparando a borda colorida */
+}
+
+/* Efeito de flutuar ao passar o mouse e aumentar o brilho */
+.btn:hover { 
+    transform: translateY(-2px); 
+    filter: brightness(1.1);
+}
+
+/* Efeito de "apertar" o botão ao clicar */
+.btn:active {
+    transform: translateY(1px);
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.2) !important;
+}
+
+/* 1. Botões de Despesa e Limpar Mês (Vermelho/Rosa) */
+.btn-add, .btn-delete-all { 
+    background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+    border-color: #be123c;
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.4), 0 4px 8px rgba(225, 29, 72, 0.25);
+} 
+
+/* 2. Botão de Receita e Salvar (Verde) */
+.btn-income, .btn-save { 
+    background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+    border-color: #15803d;
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.4), 0 4px 8px rgba(22, 163, 74, 0.25);
+} 
+
+/* 3. Botão de Exportar (Amarelo) */
+.btn-export { 
+    background: linear-gradient(180deg, #fde047 0%, #ca8a04 100%);
+    border-color: #a16207;
+    color: #452c03; /* Texto escuro pois o fundo é claro */
+    text-shadow: none;
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.6), 0 4px 8px rgba(202, 138, 4, 0.25);
+} 
+
+/* 4. Botão de Importar (Azul) */
+.btn-import { 
+    background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+    border-color: #0369a1;
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.4), 0 4px 8px rgba(2, 132, 199, 0.25);
+}
+
+/* 5. Botão de Gráficos (Roxo) */
+.btn-chart { 
+    background: linear-gradient(180deg, #a78bfa 0%, #6d28d9 100%);
+    border-color: #5b21b6;
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.4), 0 4px 8px rgba(109, 40, 217, 0.25);
+}
+
+/* 6. Botão de PDF e Neutros (Cinza Escuro) */
+.btn-pdf { 
+    background: linear-gradient(180deg, #64748b 0%, #334155 100%);
+    border-color: #1e293b;
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.3), 0 4px 8px rgba(51, 65, 85, 0.25);
+} 
+
+/* 7. Botão Cancelar (Cinza Claro) */
+.btn-cancel { 
+    background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+    border-color: #cbd5e1;
+    color: #475569;
+    text-shadow: none;
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.8), 0 2px 4px rgba(0,0,0,0.05);
+}
+.btn-cancel:hover { 
+    background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
+    color: #1e293b; 
+}
+
+/* Forms & Tables */
+.add-client-form {
+    background: #ffffff;
+    border-radius: 12px; padding: 24px; margin-bottom: 24px; border: 1px solid #bae6fd;
+    box-shadow: 0 10px 25px rgba(0, 160, 244, 0.08);
+}
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-bottom: 16px; }
+.full-width { grid-column: 1 / -1; }
+.form-title { color: #00a0f4; margin-bottom: 16px; font-weight: 700;} 
+
+.table-container {
+    background: #ffffff;
+    border-radius: 12px; overflow: auto; max-height: 65vh;
+    border: 1px solid #e2e8f0; box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+}
+.clients-table { width: 100%; border-collapse: collapse; }
+.clients-table th { 
+    background: #f8fafc; position: sticky; top: 0; padding: 16px 24px; 
+    text-align: left; color: #696969; z-index: 10; font-weight: 700; font-size: 0.9rem;
+    border-bottom: 2px solid #e2e8f0; text-transform: uppercase; letter-spacing: 0.5px;
+}
+.clients-table td { padding: 16px 24px; border-bottom: 1px solid #f1f5f9; color: #475569; font-weight: 500;}
+.clients-table tr:hover { background: #f8fafc; }
+
+/* Badges com as cores da marca (Fundo pastel + Texto Forte) */
+.status-badge { padding: 6px 14px; border-radius: 20px; font-size: 0.75rem; font-weight: 800; cursor: pointer; letter-spacing: 0.5px;}
+.status-paid { background: rgba(0, 223, 100, 0.15); color: #00ad4d; } 
+.status-overdue { background: rgba(255, 89, 120, 0.15); color: #e63e5c; } 
+.status-future { background: rgba(255, 238, 0, 0.25); color: #b3a600; } 
+
+.text-center { text-align: center; } .text-right { text-align: right; }
+.action-btn { background: none; border: none; cursor: pointer; font-size: 1.2rem; padding: 5px; transition: transform 0.2s; }
+.action-btn:hover { transform: scale(1.2); }
+.action-btn-edit { color: #00a0f4; } 
+.action-btn-delete { color: #ff5978; } 
+
+/* Empty State */
+.empty-state { padding: 60px 40px; text-align: center; color: #64748b; background: #ffffff; border-radius: 12px; border: 1px dashed #cbd5e1;}
+
+/* Login Overlay - Clean & Bright */
+.login-overlay { 
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+    background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(8px); 
+    z-index: 9999; display: flex; justify-content: center; align-items: center; 
+}
+
+.login-box { 
+    background: #ffffff; border: 1px solid #e2e8f0;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+    padding: 40px 32px; border-radius: 16px; width: 100%; max-width: 400px; text-align: center; 
+}
+
+.login-box h2 { font-size: 1.85rem; font-weight: 800; margin-bottom: 8px; color: #334155; }
+.login-box p { color: #64748b; font-size: 0.95rem; margin-bottom: 28px; }
+.login-box input { 
+    width: 100%; padding: 14px 16px; margin-bottom: 16px; 
+    background: #f8fafc; border: 1px solid #cbd5e1;
+    border-radius: 8px; color: #334155; font-size: 1rem; transition: all 0.3s ease;
+}
+.login-box input:focus { outline: none; border-color: #00a0f4; box-shadow: 0 0 0 3px rgba(0, 160, 244, 0.15); background: #ffffff;}
+.login-box .login-btn { 
+    width: 100%; justify-content: center; 
+    background: #00a0f4; color: white; padding: 14px; border-radius: 8px; font-size: 1.1rem; font-weight: 700; margin-bottom: 20px; border: none; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 12px rgba(0, 160, 244, 0.2);
+}
+.login-box .login-btn:hover { background: #008be5; transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0, 160, 244, 0.3);}
+.login-box .login-links { display: flex; justify-content: center; align-items: center; gap: 12px; font-size: 0.9rem; font-weight: 500;}
+.login-box .login-links a { color: #00a0f4; text-decoration: none; transition: color 0.3s; }
+.login-box .login-links a:hover { color: #00df64; }
+.login-box .login-links span { color: #cbd5e1; }
+
+/* AI Widget - Claro e Profissional */
+.ai-widget { position: fixed; bottom: 80px; right: 20px; width: 350px; height: 450px; background: #ffffff; z-index: 2000; border-radius: 16px; display: none; flex-direction: column; border: 1px solid #e2e8f0; box-shadow: 0 10px 30px rgba(0,0,0,0.1);}
+.ai-header { padding: 15px 20px; background: #f8fafc; display: flex; justify-content: space-between; cursor: pointer; color: #00a0f4; font-weight: 700; border-bottom: 1px solid #e2e8f0; border-radius: 16px 16px 0 0;}
+.ai-messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+.ai-msg { padding: 10px 14px; border-radius: 12px; max-width: 85%; font-size: 0.9rem; line-height: 1.4;}
+.ai-msg.bot { background: #f1f5f9; align-self: flex-start; color: #334155; border: 1px solid #e2e8f0;}
+.ai-msg.user { background: #00a0f4; align-self: flex-end; color: white; box-shadow: 0 2px 5px rgba(0, 160, 244, 0.2);}
+.ai-input-area { padding: 15px; display: flex; gap: 8px; border-top: 1px solid #e2e8f0; background: #ffffff; border-radius: 0 0 16px 16px;}
+.ai-input-area input { flex:1; background: #f8fafc; border:1px solid #cbd5e1; color: #334155; padding: 10px 12px; border-radius: 8px; outline: none; transition: all 0.3s;}
+.ai-input-area input:focus { border-color: #00a0f4; background: #ffffff;}
+.ai-input-area button { background: #00df64; border:none; color:white; padding: 0 18px; border-radius: 8px; cursor: pointer; font-weight: 700; transition: all 0.3s;}
+.ai-input-area button:hover { background: #00c458; transform: translateY(-1px);}
+.ai-float-btn { position: fixed; bottom: 20px; right: 20px; width: 55px; height: 55px; border-radius: 50%; background: #00a0f4; border: none; color: white; cursor: pointer; z-index: 1000; font-weight: 800; font-size: 1.1rem; box-shadow: 0 4px 15px rgba(0, 160, 244, 0.4); transition: all 0.3s;}
+.ai-float-btn:hover { background: #00df64; transform: scale(1.08); box-shadow: 0 6px 20px rgba(0, 223, 100, 0.4);}
+
+
+/* ==========================================================================
+   BANCOS - CARDS DINÂMICOS (CORES GERADAS VIA JS)
+   ========================================================================== */
+.stat-bank-dynamic {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    transition: transform 0.3s;
+}
+
+.stat-bank-dynamic:hover {
+    transform: translateY(-5px);
+}
+
+.stat-bank-dynamic .stat-value {
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin-bottom: 4px;
+    letter-spacing: -0.5px;
+}

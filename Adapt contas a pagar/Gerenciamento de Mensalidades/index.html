@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adapt Finance</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div id="loginOverlay" class="login-overlay">
+        <div class="login-box">
+            <div id="loginFormContainer">
+                <h2>Bem Vindo</h2>
+                <p>Entre com suas credenciais para gerenciar.</p>
+                <form id="loginForm">
+                    <div class="input-group"><input type="email" id="loginEmail" placeholder="Seu E-mail" required></div>
+                    <div class="input-group"><input type="password" id="loginPassword" placeholder="Sua Senha" required></div>
+                    <button type="submit" class="login-btn">Entrar</button>
+                </form>
+                <div class="login-links">
+                    <a href="#" onclick="showRecover()">Esqueci a senha</a>
+                </div>
+                
+                <div style="margin-top: 25px; padding-top: 20px; border-top: 1px solid #e2e8f0;">
+                    <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 10px;">Acesso restrito a clientes.</p>
+                    <a href="https://wa.me/5555555555555?text=Ol%C3%A1%2C%20gostaria%20de%20solicitar%20um%20acesso%20ao%20Adapt%20Finance." target="_blank" class="btn btn-income" style="text-decoration: none; width: 100%; justify-content: center; font-size: 0.95rem;">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" style="margin-right: 5px;"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+                        Falar com o Suporte
+                    </a>
+                </div>
+            </div>
+
+            <div id="recoverFormContainer" style="display: none;">
+                <h2>Recuperar Senha</h2>
+                <form id="recoverForm">
+                    <div class="input-group"><input type="email" id="recEmail" placeholder="E-mail Cadastrado" required></div>
+                    <button type="submit" class="login-btn btn-orange" style="background: #f59e0b;">Enviar Link</button>
+                </form>
+                <div class="login-links"><a href="#" onclick="showLogin()">Voltar ao Login</a></div>
+            </div>
+            <p id="loginError" class="error-msg"></p>
+        </div>
+    </div>
+
+    <button id="logoutBtn" onclick="logout()" style="display:none; position:fixed; top:20px; right:20px; z-index:1000; background:#ef4444; color:white; border:none; padding:8px 16px; border-radius:4px; cursor:pointer;">Sair</button>
+
+    <div class="container">
+        <header class="header">
+            <h1 class="title">
+                <img src="logo.png" alt="Logo" class="logo-img" onerror="this.style.display='none'">
+                <span class="title-text">Adapt Finance</span>
+            </h1>
+            <p class="subtitle">Controle de Fluxo de Caixa</p>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card stat-pending">
+                <div class="stat-header">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                </div>
+                <div class="stat-value" id="toPayValue">R$ 0,00</div>
+                <div class="stat-label">A Pagar (Pendente)</div>
+            </div>
+
+            <div class="stat-card stat-received">
+                <div class="stat-header">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                    </svg>
+                </div>
+                <div class="stat-value" id="paidValue">R$ 0,00</div>
+                <div class="stat-label">Contas Pagas (Saída Real)</div>
+            </div>
+
+            <div class="stat-card stat-clients">
+                <div class="stat-header">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="19" x2="12" y2="5"></line>
+                        <polyline points="5 12 12 5 19 12"></polyline>
+                    </svg>
+                </div>
+                <div class="stat-value" id="toReceiveValue">R$ 0,00</div>
+                <div class="stat-label">A Receber (Previsão)</div>
+            </div>
+
+            <div class="stat-card stat-balance">
+                <div class="stat-header">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"></path>
+                        <path d="M4 6v12a2 2 0 0 0 2 2h14v-4"></path>
+                        <path d="M18 12a2 2 0 0 0 0 4h4v-4h-4z"></path>
+                    </svg>
+                </div>
+                <div class="stat-value" id="balanceValue">R$ 0,00</div>
+                <div class="stat-label">Saldo do Mês (Recebido - Pago)</div>
+                <div id="profitBadge" style="display:none; font-size: 0.8rem; padding: 4px 10px; border-radius: 12px; margin-top: 8px; font-weight: 800; width: fit-content;"></div>
+            </div>
+        </div>
+
+        <h3 class="subtitle" style="margin-bottom: 15px; color: #1e7ca1; font-weight: bold;">🏦 Saldos em Conta (Acumulado)</h3>
+        <div class="stats-grid" id="bankCardsContainer" style="margin-bottom: 32px;">
+            </div>
+
+        <div class="controls-panel">
+            <div class="controls-row">
+                <div class="controls-left">
+                    <input type="month" id="monthInput" class="select-input">
+                </div>
+
+                <div class="controls-right" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; flex: 1;">
+                    <a href="#" onclick="downloadImportTemplate()" style="font-size: 0.8rem; color: #94a3b8; text-decoration: underline;">Baixar Modelo</a>
+
+                    <input type="file" id="importFile" accept=".csv" style="display: none;" onchange="importExpensesCSV(this)">
+                    <button class="btn btn-import" onclick="triggerImport()">
+                        <svg class="icon-small" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:5px; width:16px;">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        Importar
+                    </button>
+                    
+                    <button class="btn btn-export" onclick="exportExpensesCSV()">Exportar</button>
+
+                    <button class="btn btn-pdf" onclick="openPdfModal()">
+                        <svg class="icon-small" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:5px; width:16px;">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                            <polyline points="10 9 9 9 8 9"></polyline>
+                        </svg>
+                        Baixar PDF
+                    </button>
+
+                    <button class="btn btn-chart" onclick="openChartsModal()">
+                        <svg class="icon-small" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:5px; width:16px;">
+                            <path d="M212 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2z"></path>
+                            <path d="M10 14v4M14 10v8M18 6v12M6 16v2"></path>
+                        </svg>
+                        Gráficos
+                    </button>
+
+                    <div style="width: 1px; height: 30px; background: rgba(255,255,255,0.1); margin: 0 5px;"></div>
+                    
+                    <button class="btn" onclick="openAccountModal()" style="background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%); border-color: #1d4ed8; color: white; box-shadow: inset 0 1px 1px rgba(255,255,255,0.4), 0 4px 8px rgba(37, 99, 235, 0.25);">
+                        🏦 Contas
+                    </button>
+
+                    <button class="btn" onclick="openInitialBalanceModal()" style="background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%); border-color: #b45309; color: white; box-shadow: inset 0 1px 1px rgba(255,255,255,0.4), 0 4px 8px rgba(217, 119, 6, 0.25);">
+                        💰 Saldo Inicial
+                    </button>
+
+                    <button class="btn btn-income" onclick="toggleAddIncome()">+ Receita</button>
+                    <button class="btn btn-add" onclick="toggleAddExpense()">+ Despesa</button>
+
+                    <div style="width: 1px; height: 30px; background: rgba(255,255,255,0.1); margin: 0 5px;"></div>
+
+                    <button class="btn btn-delete-all" onclick="openDeleteAllModal()" title="Limpar Mês" style="padding: 10px 14px;">
+                        <svg class="icon-small" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px; margin:0;">
+                            <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="filters-row">
+                <div class="search-wrapper">
+                    <input type="text" id="searchInput" class="select-filter search-input" placeholder="Buscar..." oninput="renderExpenses()">
+                </div>
+
+                <select id="filterStatus" class="select-filter" onchange="renderExpenses()">
+                    <option value="all">Status: Todos</option>
+                    <option value="paid">Pagas</option>
+                    <option value="pending">A Pagar</option>
+                    <option value="overdue">Atrasadas</option>
+                </select>
+
+                <select id="filterCategory" class="select-filter" onchange="renderExpenses()">
+                    <option value="all">Categoria: Todas</option>
+                </select>
+
+                <select id="filterMethod" class="select-filter" onchange="renderExpenses()">
+                    <option value="all">Forma Pag.: Todas</option>
+                    <option value="Pix">Pix</option>
+                    <option value="Boleto">Boleto</option>
+                    <option value="Débito Automático">Débito Auto.</option>
+                    <option value="Débito">Débito</option>
+                    <option value="Espécie">Espécie</option>
+                </select>
+
+                <select id="sortExpense" class="select-filter" onchange="renderExpenses()">
+                    <option value="default">Ordem: Inserção</option>
+                    <option value="az">Ordem: A - Z</option>
+                    <option value="dateAsc">Vencimento: Dia 1 ao 31</option>
+                </select>
+
+                <span class="client-count" id="expenseCount">0 despesas</span>
+            </div>
+        </div>
+
+        <div id="addIncomeForm" class="add-client-form" style="display: none;">
+            <h2 class="form-title" style="color: #34d399;">Nova Receita</h2>
+            <div class="form-grid">
+                <input type="text" id="incomePayer" placeholder="Nome do Pagador / Fonte *" class="form-input full-width">
+                <input type="number" id="incomeValue" step="0.01" placeholder="Valor (R$) *" class="form-input">
+                <input type="date" id="incomeDate" class="form-input">
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-save" onclick="saveIncome()">Salvar Receita</button>
+                <button class="btn btn-cancel" onclick="toggleAddIncome()">Cancelar</button>
+            </div>
+        </div>
+
+        <div id="addExpenseForm" class="add-client-form" style="display: none;">
+            <h2 class="form-title">Nova Despesa</h2>
+            <div class="form-grid">
+                <input type="text" id="descInput" placeholder="Descrição / Fornecedor *" class="form-input full-width">
+                <input type="number" id="valueInput" step="0.01" placeholder="Valor (R$) *" class="form-input">
+                <input type="number" id="dueDayInput" min="1" max="31" placeholder="Dia Vencimento" class="form-input">
+
+                <div style="display: flex; gap: 8px;">
+                    <select id="categoryInput" class="form-input" style="flex: 1;">
+                        <option value="" disabled selected>Selecione a Categoria *</option>
+                    </select>
+                    <button type="button" class="btn" onclick="openCategoryModal()" style="background: #f8fafc; border: 1px solid #cbd5e1; color: #475569; padding: 0 14px; border-radius: 8px; font-size: 1.1rem; box-shadow: none;" title="Editar Categorias">✏️</button>
+                </div>
+
+                <div style="grid-column: 1 / -1; display:flex; align-items:center; gap:10px; color: #cbd5e1;">
+                    <input type="checkbox" id="recurrentInput">
+                    <label for="recurrentInput">Despesa Recorrente (Repete todo mês)</label>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-save" onclick="saveExpense()"><span id="saveButtonText">Salvar</span></button>
+                <button class="btn btn-cancel" onclick="toggleAddExpense()">Cancelar</button>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table class="clients-table">
+                <thead>
+                    <tr>
+                        <th>Descrição / Fornecedor</th>
+                        <th>Categoria</th>
+                        <th class="text-right">Valor</th>
+                        <th class="text-center">Vencimento</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-center">Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="expensesTableBody"></tbody>
+            </table>
+        </div>
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <p class="empty-text">Nenhuma despesa encontrada com esses filtros.</p>
+            <button class="btn btn-add" onclick="toggleAddExpense()">Adicionar Despesa</button>
+        </div>
+
+        <div style="margin-top: 40px; margin-bottom: 20px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+            <h2 class="title" style="font-size: 1.8rem; margin: 0;">
+                <span class="title-text" style="background: linear-gradient(to right, #34d399, #10b981); -webkit-background-clip: text; background-clip: text; color: transparent;">Receitas (Entradas)</span>
+            </h2>
+            
+            <select id="sortIncome" class="select-filter" onchange="renderIncomes()" style="min-width: 180px;">
+                <option value="default">Ordem: Inserção</option>
+                <option value="az">Ordem: A - Z</option>
+                <option value="dateAsc">Data: Do dia 1 ao 31</option>
+            </select>
+        </div>
+
+        <div class="table-container">
+            <table class="clients-table">
+                <thead>
+                    <tr>
+                        <th>Pagador / Fonte</th>
+                        <th class="text-right">Valor</th>
+                        <th class="text-center">Data Prevista/Recebimento</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-center">Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="incomesTableBody"></tbody>
+            </table>
+        </div>
+        <div id="emptyIncomeState" class="empty-state" style="display: none; padding: 20px;">
+            <p class="empty-text">Nenhuma receita lançada neste mês.</p>
+        </div>
+
+        <div id="initialBalancesContainer" style="display: none;">
+            <div style="margin-top: 30px; margin-bottom: 15px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
+                <h3 class="subtitle" style="color: #1e7ca1; font-weight: bold;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px; vertical-align:middle; margin-right:5px;">
+                        <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                        <line x1="2" y1="10" x2="22" y2="10"></line>
+                    </svg>
+                    Saldos Iniciais Registrados no Mês
+                </h3>
+            </div>
+            <div class="table-container" style="max-height: max-content;">
+                <table class="clients-table">
+                    <thead>
+                        <tr>
+                            <th>Descrição / Conta</th>
+                            <th class="text-right">Valor</th>
+                            <th class="text-center">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="initialBalancesTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="payModal" class="add-client-form" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 3000; width: 380px; max-width: 90%; background: #ffffff; border: 1px solid #e2e8f0; border-top: 4px solid #ef4444; box-shadow: 0 15px 40px rgba(239, 68, 68, 0.15); padding: 30px; border-radius: 16px;">
+        <h2 class="form-title" style="font-size: 1.4rem; margin-bottom: 20px; color: #ef4444; font-weight: 800;">Confirmar Pagamento</h2>
+        <div class="form-grid" style="grid-template-columns: 1fr; margin-bottom: 25px; gap: 12px;">
+            <div>
+                <label style="color: #64748b; font-size: 0.95rem; margin-bottom: 5px; font-weight: 600; display: block;">De qual conta saiu o dinheiro?</label>
+                <select id="paymentAccountInput" class="form-input full-width" style="background: #f8fafc; border: 1px solid #cbd5e1; color: #334155; padding: 12px; border-radius: 8px; font-weight: 500;"></select>
+            </div>
+            <div>
+                <label style="color: #64748b; font-size: 0.95rem; margin-bottom: 5px; font-weight: 600; display: block;">Forma de Pagamento:</label>
+                <select id="paymentMethodInput" class="form-input full-width" style="background: #f8fafc; border: 1px solid #cbd5e1; color: #334155; padding: 12px; border-radius: 8px; font-weight: 500;">
+                    <option value="Pix">Pix</option>
+                    <option value="Boleto">Boleto</option>
+                    <option value="Débito Automático">Débito Automático</option>
+                    <option value="Débito">Débito (Cartão)</option>
+                    <option value="Espécie">Espécie (Dinheiro)</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-actions" style="display: flex; gap: 12px; justify-content: flex-end;">
+            <button class="btn btn-save" onclick="confirmPayment()" style="background: linear-gradient(to right, #ef4444, #b91c1c); color: white; width: 100%; justify-content: center; font-size: 1.05rem;">Confirmar Saída</button>
+            <button class="btn btn-cancel" onclick="closePayModal()" style="background: #e2e8f0; color: #475569; width: 100%; justify-content: center; font-size: 1.05rem;">Cancelar</button>
+        </div>
+    </div>
+
+    <div id="receiveModal" class="add-client-form" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 3000; width: 380px; max-width: 90%; background: #ffffff; border: 1px solid #e2e8f0; border-top: 4px solid #10b981; box-shadow: 0 15px 40px rgba(16, 185, 129, 0.15); padding: 30px; border-radius: 16px;">
+        <h2 class="form-title" style="font-size: 1.4rem; margin-bottom: 20px; color: #10b981; font-weight: 800;">Confirmar Recebimento</h2>
+        <div class="form-grid" style="grid-template-columns: 1fr; margin-bottom: 25px;">
+            <label style="color: #64748b; font-size: 0.95rem; margin-bottom: 5px; font-weight: 600; display: block;">Em qual conta o dinheiro entrou?</label>
+            <select id="receiveAccountInput" class="form-input full-width" style="background: #f8fafc; border: 1px solid #cbd5e1; color: #334155; padding: 12px; border-radius: 8px; font-weight: 500;"></select>
+        </div>
+        <div class="form-actions" style="display: flex; gap: 12px; justify-content: flex-end;">
+            <button class="btn btn-save" onclick="confirmReceive()" style="background: linear-gradient(to right, #10b981, #059669); color: white; width: 100%; justify-content: center; font-size: 1.05rem;">Confirmar Entrada</button>
+            <button class="btn btn-cancel" onclick="closeReceiveModal()" style="background: #e2e8f0; color: #475569; width: 100%; justify-content: center; font-size: 1.05rem;">Cancelar</button>
+        </div>
+    </div>
+
+    <div id="initialBalanceModal" class="add-client-form" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 3000; width: 380px; max-width: 90%; background: #ffffff; border: 1px solid #e2e8f0; border-top: 4px solid #f59e0b; box-shadow: 0 15px 40px rgba(245, 158, 11, 0.15); padding: 30px; border-radius: 16px;">
+        <h2 class="form-title" style="font-size: 1.4rem; margin-bottom: 20px; color: #f59e0b; font-weight: 800;">Adicionar Saldo Inicial</h2>
+        <div class="form-grid" style="grid-template-columns: 1fr; margin-bottom: 25px; gap: 12px;">
+            <div>
+                <label style="color: #64748b; font-size: 0.95rem; margin-bottom: 5px; font-weight: 600; display: block;">Valor (R$):</label>
+                <input type="number" id="initialBalanceValue" step="0.01" class="form-input full-width" placeholder="Ex: 1500,00" style="padding: 12px; border-radius: 8px;">
+            </div>
+            <div>
+                <label style="color: #64748b; font-size: 0.95rem; margin-bottom: 5px; font-weight: 600; display: block;">De qual conta é esse saldo?</label>
+                <select id="initialBalanceAccount" class="form-input full-width" style="padding: 12px; border-radius: 8px;"></select>
+            </div>
+        </div>
+        <div class="form-actions" style="display: flex; gap: 12px;">
+            <button class="btn btn-save" onclick="confirmInitialBalance()" style="background: linear-gradient(to right, #f59e0b, #d97706); color: white; width: 100%; justify-content: center; font-size: 1.05rem;">Salvar Saldo</button>
+            <button class="btn btn-cancel" onclick="closeInitialBalanceModal()" style="width: 100%; justify-content: center; font-size: 1.05rem;">Cancelar</button>
+        </div>
+    </div>
+
+    <div id="pdfModal" class="add-client-form" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 3000; width: 380px; max-width: 90%; background: #ffffff; border: 1px solid #e2e8f0; border-top: 4px solid #334155; box-shadow: 0 15px 40px rgba(51, 65, 85, 0.15); padding: 30px; border-radius: 16px;">
+        <h2 class="form-title" style="font-size: 1.4rem; margin-bottom: 20px; color: #334155; font-weight: 800;">Gerar Relatório PDF</h2>
+        <div class="form-grid" style="grid-template-columns: 1fr; margin-bottom: 25px;">
+            <label style="color: #64748b; font-size: 0.95rem; margin-bottom: 5px; font-weight: 600; display: block;">Escolha a visualização do relatório:</label>
+            <select id="pdfAccountFilter" class="form-input full-width" style="background: #f8fafc; border: 1px solid #cbd5e1; color: #334155; padding: 12px; border-radius: 8px; font-weight: 500;">
+                <option value="ALL">Relatório Geral (Todas as Contas)</option>
+                </select>
+        </div>
+        <div class="form-actions" style="display: flex; gap: 12px; justify-content: flex-end;">
+            <button class="btn btn-save" onclick="confirmGeneratePDF()" style="background: linear-gradient(to right, #64748b, #334155); color: white; width: 100%; justify-content: center; font-size: 1.05rem;">Baixar Arquivo</button>
+            <button class="btn btn-cancel" onclick="closePdfModal()" style="background: #e2e8f0; color: #475569; width: 100%; justify-content: center; font-size: 1.05rem;">Cancelar</button>
+        </div>
+    </div>
+
+    <div id="deleteAllModal" class="add-client-form" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 3000; width: 420px; max-width: 90%; background: #ffffff; border: 1px solid #ff5978; box-shadow: 0 20px 50px rgba(255, 89, 120, 0.2); padding: 30px; border-radius: 16px;">
+        <h2 class="form-title" style="color: #ff5978; font-size: 1.5rem; margin-bottom: 15px; display:flex; align-items:center; gap:10px; font-weight: 800;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            Zona de Perigo
+        </h2>
+        <p style="color: #64748b; font-size: 1rem; margin-bottom: 25px; line-height: 1.6; font-weight: 500;">
+            Você está prestes a excluir <strong>TODAS as receitas e despesas</strong> criadas no mês <span id="deleteAllMonthSpan" style="color:#ff5978; font-weight:800;"></span>. Essa ação não pode ser desfeita!
+        </p>
+        <div class="form-grid" style="grid-template-columns: 1fr; margin-bottom: 10px;">
+            <input type="password" id="deleteAllPassword" placeholder="Digite sua senha para confirmar" class="form-input full-width" style="border: 2px solid #ff5978; background: #fff1f2; color: #334155; font-weight: 600; padding: 14px; border-radius: 8px;">
+            <p id="deleteAllError" style="color: #e63e5c; font-size: 0.95rem; font-weight: 700; margin-top: 5px; min-height: 20px;"></p>
+        </div>
+        <div class="form-actions" style="margin-top: 25px; display: flex; gap: 12px;">
+            <button class="btn" style="background: linear-gradient(to right, #ff5978, #e5405e); color: white; border: none; font-weight: 700; width: 100%; justify-content: center; font-size: 1.05rem; box-shadow: 0 4px 15px rgba(255, 89, 120, 0.3);" onclick="confirmDeleteAll()">Sim, Excluir Tudo</button>
+            <button class="btn btn-cancel" onclick="closeDeleteAllModal()" style="background: #e2e8f0; color: #475569; width: 100%; justify-content: center; font-size: 1.05rem; font-weight: 600;">Cancelar</button>
+        </div>
+    </div>
+
+    <div id="chartsModal" class="login-overlay" style="display: none; z-index: 4000;">
+        <div class="login-box" style="width: 95vw; height: 95vh; max-width: 1400px; padding: 30px; background: #ffffff; display: flex; flex-direction: column; border-radius: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 class="form-title" style="margin: 0; color: #334155; font-size: 1.8rem; font-weight: 800;">Análise Gráfica do Mês</h2>
+                <div style="display: flex; gap: 15px; align-items: center;">
+                    <button class="btn btn-pdf" onclick="downloadChartsPDF()" style="background: linear-gradient(to right, #00a0f4, #00df64); color: white; padding: 10px 20px; font-size: 1rem; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,160,244,0.2);">Baixar PDF dos Gráficos</button>
+                    <button onclick="closeChartsModal()" style="background: #e2e8f0; border: none; font-size: 1.2rem; cursor: pointer; color: #475569; width: 40px; height: 40px; border-radius: 8px; font-weight: bold; transition: background 0.2s;">✕</button>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; flex: 1; overflow-y: auto; padding-bottom: 20px;">
+                <div style="background: #f8fafc; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; display: flex; flex-direction: column; align-items: center;">
+                    <h3 style="font-size: 1.2rem; color: #64748b; margin-bottom: 15px; text-align: center;">Despesas por Categoria</h3>
+                    <div style="position: relative; width: 100%; max-width: 350px; aspect-ratio: 1/1;"><canvas id="categoryChart"></canvas></div>
+                </div>
+                <div style="background: #f8fafc; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; display: flex; flex-direction: column; align-items: center;">
+                    <h3 style="font-size: 1.2rem; color: #64748b; margin-bottom: 15px; text-align: center;">Status de Pagamento</h3>
+                    <div style="position: relative; width: 100%; max-width: 350px; aspect-ratio: 1/1;"><canvas id="statusChart"></canvas></div>
+                </div>
+                <div style="background: #f8fafc; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; display: flex; flex-direction: column; align-items: center;">
+                    <h3 style="font-size: 1.2rem; color: #64748b; margin-bottom: 15px; text-align: center;">Forma de Pagamento</h3>
+                    <div style="position: relative; width: 100%; max-width: 350px; aspect-ratio: 1/1;"><canvas id="methodChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="categoryModal" class="login-overlay" style="display: none; z-index: 5000;">
+        <div class="login-box" style="width: 90%; max-width: 450px; padding: 30px;">
+            <h2 class="form-title" style="margin-bottom: 20px; color: #334155;">Gerenciar Categorias</h2>
+            <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                <input type="text" id="newCategoryInput" placeholder="NOME DA CATEGORIA..." class="form-input" style="flex: 1; text-transform: uppercase;">
+                <button class="btn btn-save" onclick="addNewCategory()">Adicionar</button>
+            </div>
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; max-height: 250px; overflow-y: auto;">
+                <ul id="categoryList" style="list-style: none; padding: 0; margin: 0; text-align: left;"></ul>
+            </div>
+            <button class="btn btn-cancel" onclick="closeCategoryModal()" style="width: 100%; margin-top: 20px; justify-content: center;">Fechar Janela</button>
+        </div>
+    </div>
+
+    <div id="accountModal" class="login-overlay" style="display: none; z-index: 5000;">
+        <div class="login-box" style="width: 90%; max-width: 450px; padding: 30px;">
+            <h2 class="form-title" style="margin-bottom: 20px; color: #3b82f6;">Gerenciar Contas Bancárias</h2>
+            
+            <label style="display: block; text-align: left; font-size: 0.85rem; color: #64748b; margin-bottom: 5px; font-weight: 600;">Nome do Banco e Cor do Ícone:</label>
+            <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                <input type="color" id="newAccountColor" value="#3b82f6" title="Cor do Banco" style="width: 50px; padding: 0; height: 43px; border-radius: 8px; border: 1px solid #cbd5e1; cursor: pointer; background: transparent;">
+                <input type="text" id="newAccountInput" placeholder="EX: NUBANK, INTER..." class="form-input" style="flex: 1; text-transform: uppercase;">
+                <button class="btn btn-save" style="background: #3b82f6; border-color: #2563eb;" onclick="addNewAccount()">Adicionar</button>
+            </div>
+            
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; max-height: 250px; overflow-y: auto;">
+                <ul id="accountList" style="list-style: none; padding: 0; margin: 0; text-align: left;"></ul>
+            </div>
+            <button class="btn btn-cancel" onclick="closeAccountModal()" style="width: 100%; margin-top: 20px; justify-content: center;">Fechar Janela</button>
+        </div>
+    </div>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>
